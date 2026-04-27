@@ -1,0 +1,107 @@
+========================================================================
+             VIRTUAL MOUSE & KEYBOARD SYSTEM - PROJECT INFO
+========================================================================
+
+1. PROJECT OVERVIEW & OBJECTIVE
+This application is a cutting-edge hybrid system combining an intelligent 
+Python-based computer vision backend with a dynamic, premium React frontend. 
+Its primary objective is to provide accessible, hands-free OS navigation 
+by replacing traditional hardware peripherals with real-time hand tracking 
+and voice-activated utilities.
+
+2. KEY FEATURES
+- Real-Time Hand Tracking: Translates air gestures to cursor movements, left/right clicks, and scrolling.
+- Voice & Clap Triggers: Background audio monitoring to activate a virtual calculator.
+- Interactive Dashboard: Real-time configuration of camera states and pointer sensitivities.
+- Virtual Glassmorphic UI: Overlays an aesthetic on-screen Virtual Calculator and Keyboard.
+- Intelligent Assistant: A rule-based chatbot designed to help users interact with the system.
+
+3. ARCHITECTURAL BREAKDOWN
+
+[ THE BACKEND ]
+Location: /backend/
+Architecture Pattern: Flask REST API + Video Streaming Server
+
+Core Modules:
+  - app.py: The main entry point. Sets up the Flask server, exposes the 
+    `/video_feed` MJPEG stream, and manages RESTful endpoints 
+    (`/api/settings`, `/api/state`, `/api/chat`).
+  - hand_tracker.py: Wraps the Google MediaPipe Hands model. Extracts 
+    landmarks and handles the heavy lifting of mapping physical coordinates.
+  - controller.py: Uses PyAutoGUI. Translates landmark states (like pinched 
+    fingers) into actual OS-level commands (e.g., mouse move, click, drag).
+  - chatbot.py: A rule-based conversational model providing assistance queries.
+
+Mechanics: 
+The video feed runs continuously in a generator fashion, minimizing latency. It 
+supports hardware resource management by safely toggling the webcam release.
+
+[ THE FRONTEND ]
+Location: /frontend/
+Architecture Pattern: React Single Page Application (SPA), Component-Based UI
+
+Core Components:
+  - Navbar: Global navigation, status indicators, and branding elements.
+  - Home Page: Introduces the app, presents the live `/video_feed` stream inline 
+    within a glassmorphism frame, and showcases dynamic stats.
+  - Dashboard Page: The control center. It lets the user tweak computer-vision 
+    sensitivities via sliders, polling the Flask `/api/settings` route.
+  - Chatbot: An overlay component pinging the `/api/chat` route.
+  - Virtual & NewVirtualCalculator: A voice-and-clap triggered on-screen utility 
+    calculator, featuring a polished UI and custom React hooks.
+  - VirtualKeyboard: A floating keyboard layout triggered over the camera stream 
+    for visual typing.
+
+Design Philosophy: Highly dependent on TailwindCSS and Framer Motion. Uses strict 
+color palettes, blur backdrops, and gradient meshes to create a "wow" factor.
+
+4. WORKFLOW & LIFECYCLE
+1. The user launches both the Flask server and the Vite dev server.
+2. Navigating to the Web App triggers the frontend to fetch the camera feed 
+   from the backend.
+3. As the user waves their hand, the cv2 module reads frames, and MediaPipe maps 
+   fingertips. PyAutoGUI moves the physical OS cursor. The altered frame (with 
+   hand-drawn landmarks) is streamed back to the Web App.
+4. Voice and clap triggers listen in the background of the browser, conditionally 
+   rendering React components (like the Calculator) when the user issues specific 
+   auditory commands.
+5. In the Dashboard, adjusting a slider sends a POST request to `/api/settings`, 
+   which dynamically updates the backend parameters in the active Python memory space.
+
+5. SYSTEM REQUIREMENTS
+Frontend Packages: React (19+), Vite, TailwindCSS (4+), Framer Motion, Axios.
+Backend Packages: Flask (3.0.0), Flask-CORS, OpenCV (4.8+), MediaPipe (0.10+), PyAutoGUI.
+NodeJS Version: v16 or higher.
+Python Version: 3.8 or higher.
+OS Support: Cross-Platform (macOS, Windows, Linux). Full hardware camera access required.
+
+6. HOW TO RUN THE PROJECT
+--------------------------------------------------
+To run the system, you need two separate terminal windows (one for the backend and one for the frontend).
+
+[ Terminal 1: Starting the Backend ]
+1. Navigate to the backend directory:
+   cd backend
+2. Activate your virtual environment (if you created one):
+   Windows: venv\Scripts\activate
+   Mac/Linux: source venv/bin/activate
+3. Install the dependencies (only needed once):
+   pip install -r requirements.txt
+4. Run the Python application:
+   python app.py
+   (The server will start on http://localhost:5000)
+
+[ Terminal 2: Starting the Frontend ]
+1. Navigate to the frontend directory:
+   cd frontend
+2. Install Node dependencies (only needed once):
+   npm install
+3. Start the Vite development server:
+   node .\node_modules\vite\bin\vite.js
+   (The frontend will start, usually on http://localhost:5173)
+
+Open the frontend URL in your browser and allow camera permissions to begin!
+
+========================================================================
+END OF DOCUMENT
+========================================================================
